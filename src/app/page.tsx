@@ -1,69 +1,69 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+import Link from "next/link";
+import { Suspense } from "react";
+import { requireUser } from "@/lib/session";
+import { listSubmissions } from "@/lib/submissions";
 
-export default function Home() {
+export default function HomePage({ searchParams }: PageProps<"/">) {
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>
-            To get started, edit the{" "}
-            <code className={styles.code}>page.tsx</code> file.
-          </h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <Suspense fallback={<p className="muted">Loading…</p>}>
+      <Home searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function Home({ searchParams }: { searchParams: PageProps<"/">["searchParams"] }) {
+  const user = await requireUser();
+  const { denied } = await searchParams;
+
+  const mine = user.role === "inspector" ? { submittedBy: user.id } : {};
+  const received = listSubmissions({ ...mine, status: "received" }).length;
+  const processed = listSubmissions({ ...mine, status: "processed" }).length;
+
+  return (
+    <>
+      {denied && (
+        <div className="alert alert-error" role="alert">
+          You don&apos;t have access to that page.
         </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      )}
+      <h1>Welcome, {user.name.split(" ")[0]}</h1>
+
+      <div className="stats">
+        <div className="stat">
+          <span className="stat-value">{received}</span>
+          <span className="stat-label">Awaiting Council Tax</span>
         </div>
-      </main>
-    </div>
+        <div className="stat">
+          <span className="stat-value">{processed}</span>
+          <span className="stat-label">Processed</span>
+        </div>
+      </div>
+
+      <div className="cards">
+        {user.role === "inspector" ? (
+          <>
+            <Link href="/submit" className="card card-primary">
+              <h2>Submit an inspection return</h2>
+              <p>Record one property, or a block of flats in one go using a number range.</p>
+            </Link>
+            <Link href="/submissions" className="card">
+              <h2>My returns</h2>
+              <p>See what you&apos;ve submitted and whether Council Tax has processed it.</p>
+            </Link>
+          </>
+        ) : (
+          <>
+            <Link href="/submissions?status=received" className="card card-primary">
+              <h2>Returns awaiting processing</h2>
+              <p>Review new returns from building inspectors and mark them processed.</p>
+            </Link>
+            <Link href="/submissions" className="card">
+              <h2>All returns</h2>
+              <p>Search every return and export to CSV.</p>
+            </Link>
+          </>
+        )}
+      </div>
+    </>
   );
 }
