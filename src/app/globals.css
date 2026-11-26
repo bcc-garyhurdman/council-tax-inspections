@@ -925,3 +925,26 @@ textarea[aria-invalid="true"],
     padding-left: 0;
   }
 }
+
+/* Council Tax row workflow */
+.tabs { display: flex; flex-wrap: wrap; gap: 0.25rem; border-bottom: 2px solid var(--border); margin-bottom: 1rem; }
+.tab { padding: 0.5rem 1rem; text-decoration: none; color: var(--text); border: 1px solid transparent; border-bottom: none; border-radius: var(--radius) var(--radius) 0 0; font-weight: 600; }
+.tab:hover { background: #e9ecef; }
+.tab-active { background: var(--panel); border-color: var(--border); color: var(--brand); margin-bottom: -2px; border-bottom: 2px solid var(--panel); }
+.tab .count { color: var(--muted); font-weight: 400; margin-left: 0.25rem; }
+.status-submitted { background: #e4dcf3; color: #3b2468; }
+.alert-warn { background: var(--warn-bg); border: 1px solid #e0b84a; border-radius: var(--radius); padding: 0.75rem 1rem; margin-bottom: 1rem; }
+.alert-warn p { margin: 0; }
+.rows-table td { vertical-align: top; }
+.rows-table input:not([type="checkbox"]), .rows-table select { width: 100%; min-width: 5rem; padding: 0.3rem 0.4rem; }
+.rows-table input.narrow { min-width: 3.5rem; }
+.rows-table .row-actions { white-space: nowrap; }
+.row-attention, .row-attention:hover { background: var(--warn-bg) !important; box-shadow: inset 4px 0 0 #d4871c; }
+.needs-action { color: #8a4b00; }
+.small { font-size: 0.8rem; }
+.bulk-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 0.8rem; background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.6rem 0.9rem; margin-bottom: 0.75rem; position: sticky; top: 0; z-index: 2; }
+.bulk-msg { margin-left: auto; color: var(--accent-dark); font-weight: 600; }
+.bulk-msg-error { color: var(--error); }
+.check-inline { display: inline-flex; align-items: center; gap: 0.4rem; padding-bottom: 0.45rem; }
+.inline-actions { display: flex; align-items: center; gap: 0.75rem; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

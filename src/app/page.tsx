@@ -53,7 +53,11 @@ async function Home({ searchParams }: { searchParams: PageProps<"/">["searchPara
           </>
         ) : (
           <>
-            <Link href="/submissions?status=received" className="card card-primary">
+            <Link href="/rows?filter=incomplete" className="card card-primary">
+              <h2>Property rows</h2>
+              <p>Check LLPG look-ups, edit rows, mark them complete and submit them to RBIS.</p>
+            </Link>
+            <Link href="/submissions?status=received" className="card">
               <h2>Returns awaiting processing</h2>
               <p>Review new returns from building inspectors and mark them processed.</p>
             </Link>

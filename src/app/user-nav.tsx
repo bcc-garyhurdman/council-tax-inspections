@@ -12,6 +12,7 @@ export async function UserNav() {
       <Link href="/submissions">
         {user.role === "inspector" ? "My returns" : "All returns"}
       </Link>
+      {user.role === "council_tax" && <Link href="/rows">Property rows</Link>}
       <span className="user-badge">
         {user.name}
         <span className="user-role">{ROLE_LABELS[user.role]}</span>

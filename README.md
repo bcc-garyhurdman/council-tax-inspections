@@ -41,6 +41,47 @@ duplicated or removed individually. Up to 500 properties per return.
 The CSV export gives one row per property with the shared details repeated, ready for loading
 elsewhere.
 
+## LLPG look-up and the Council Tax work queue
+
+When an inspector submits a return, any property with no LLPG reference (UPRN) is looked up
+automatically against the OS Places API in the background. It fetches every address in the
+post code (`/postcode`, `dataset=DPA,LPI`) and matches the property on **building number or
+building name**, plus **sub building** for flats. If a street name was entered, the match must be
+on that street (this catches a wrong post code).
+
+- Exactly one matching address → LLPG (and USRN) is filled in.
+- No match, several matches, street mismatch, or an API error → the row stays blank and is
+  **highlighted** on **Property rows** with the reason, and the closest address in another post
+  code if there is one.
+
+For reliable matches, enter the post code, the street name, and the building number or name (plus
+the sub building for flats).
+
+Configure it in `.env.local` (git-ignored; never commit the key):
+
+```
+OS_PLACES_API_KEY=your-key
+# optional, defaults to https://api.os.uk/search/places/v1
+OS_PLACES_BASE_URL=
+```
+
+**Property rows** (Council Tax team only) is a row-level queue across all returns:
+
+| Status            | Meaning                                                                 |
+| ----------------- | ----------------------------------------------------------------------- |
+| Incomplete        | Default. Needs checking, or has no LLPG yet                             |
+| Complete          | Worker is happy with it. Requires an LLPG                               |
+| Submitted to RBIS | Batch-submitted. POC: only marked as submitted, nothing is sent to RBIS |
+
+Filter tabs show All / Incomplete / Complete / Submitted to RBIS; search and "missing LLPG only"
+narrow further. Every row can be edited (Edit → Save). Editing the LLPG by hand marks it as
+manual; clearing it on a complete row sends the row back to Incomplete. Tick rows, then
+**Mark complete**, **Reopen** or **Submit to RBIS**. "Look up" re-runs the search for a row
+(e.g. after fixing the address); "Look up all missing LLPGs" re-runs it for every blank row.
+
+Existing databases are upgraded automatically on first start (new columns are added). Restart
+`npm run dev` after pulling this change, because the connection is cached across hot reloads.
+
 ## Code map
 
 | Path                              | What                                                        |

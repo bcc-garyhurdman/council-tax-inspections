@@ -94,6 +94,27 @@ function migrate(db: DatabaseSync) {
     CREATE INDEX IF NOT EXISTS idx_props_submission ON submission_properties(submission_id);
     CREATE INDEX IF NOT EXISTS idx_submissions_status ON submissions(status);
   `);
+
+  // Row-level workflow + LLPG lookup columns (added after the first release, so applied additively).
+  const cols = new Set(
+    (db.prepare("PRAGMA table_info(submission_properties)").all() as { name: string }[]).map(
+      (c) => c.name,
+    ),
+  );
+  const add = (name: string, ddl: string) => {
+    if (!cols.has(name)) db.exec(`ALTER TABLE submission_properties ADD COLUMN ${name} ${ddl}`);
+  };
+  // none | pending | found | not_found | error | manual
+  add("lookup_status", "TEXT NOT NULL DEFAULT 'none'");
+  add("lookup_note", "TEXT");
+  add("matched_address", "TEXT");
+  add("usrn", "TEXT");
+  // incomplete | complete | submitted
+  add("row_status", "TEXT NOT NULL DEFAULT 'incomplete'");
+  add("completed_at", "TEXT");
+  add("rbis_submitted_at", "TEXT");
+  add("rbis_submitted_by", "INTEGER REFERENCES users(id)");
+  db.exec("CREATE INDEX IF NOT EXISTS idx_props_row_status ON submission_properties(row_status)");
 }
 
 /** POC only: create one demo user per role on first run. */
